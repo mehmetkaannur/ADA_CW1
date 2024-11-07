@@ -17,7 +17,7 @@ knapsack' wvs c = table ! c
         table = tabulate (0, c) mknapsack
 
         mknapsack :: weight -> value
-        mknapsack c = undefined -- TODO: Problem 1
+        mknapsack c = maximumElse 0 [ v + table ! (c - w) | (_,w,v) <- wvs , w <= c ]
 
 knapsack'' :: forall name weight value. (Ix weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> weight -> (value, [name])
 knapsack'' wvs c = table ! c
