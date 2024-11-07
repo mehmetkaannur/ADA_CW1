@@ -25,7 +25,9 @@ knapsack'' wvs c = table ! c
         table = tabulate (0,c) mknapsack
 
         mknapsack :: weight -> (value, [name])
-        mknapsack c = undefined -- TODO: Problem 2
+        mknapsack c = maximumBy (compare `on` fst) ((0, []) : candidates)
+          where
+            candidates = [ (v + v', n : ns) | (n, w, v) <- wvs, w <= c, let (v', ns) = table ! (c - w)]
 
 bknapsack :: forall name weight value. (Ord weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> weight -> (value, [name])
 bknapsack = undefined -- TODO: Problem 3
