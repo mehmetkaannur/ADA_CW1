@@ -35,7 +35,9 @@ bknapsack wvs c = maximumBy (compare `on` fst) ((0, []) : candidates)
     candidates = [ (v + v', n : ns) | (n, w, v) <- wvs, w <= c, let wvs' = filter (\(n', _, _) -> n' /= n) wvs, let (v', ns) = bknapsack wvs' (c - w) ]
 
 bknapsack' :: forall name weight value. (Ord weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> Int -> weight -> (value, [name])
-bknapsack' = undefined -- TODO: Problem 4
+bknapsack' wvs i c = maximumBy (compare `on` fst) ((0, []) : candidates)
+  where
+    candidates = [ (v + v', n : ns) | j <- [1..i], let (n, w, v) = wvs !! (j - 1), w <= c, let (v', ns) = bknapsack' wvs (j - 1) (c - w)]
 
 bknapsack'' :: forall name weight value. (Ord name, Ix weight, Ord weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> weight -> (value, [name])
 bknapsack'' = undefined -- TODO: Problem 5
