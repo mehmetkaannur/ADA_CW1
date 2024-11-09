@@ -29,7 +29,7 @@ knapsack'' wvs c = table ! c
           where
             candidates = [ (v + v', n : ns) | (n, w, v) <- wvs, w <= c, let (v', ns) = table ! (c - w)]
 
-bknapsack :: forall name weight value. (Eq name, Ord weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> weight -> (value, [name])
+bknapsack :: forall name weight value. (Ord name, Ord weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> weight -> (value, [name])
 bknapsack wvs c = maximumBy (compare `on` fst) ((0, []) : candidates)
   where
     candidates = [ (v + v', n : ns) | (n, w, v) <- wvs, w <= c, let wvs' = filter (\(n', _, _) -> n' /= n) wvs, let (v', ns) = bknapsack wvs' (c - w) ]
@@ -40,7 +40,19 @@ bknapsack' wvs i c = maximumBy (compare `on` fst) ((0, []) : candidates)
     candidates = [ (v + v', n : ns) | j <- [1..i], let (n, w, v) = wvs !! (j - 1), w <= c, let (v', ns) = bknapsack' wvs (j - 1) (c - w)]
 
 bknapsack'' :: forall name weight value. (Ord name, Ix weight, Ord weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> weight -> (value, [name])
-bknapsack'' = undefined -- TODO: Problem 5
+bknapsack'' wvs c = table ! (n, c)
+  where
+    n = length wvs
+    table :: Array (Int, weight) (value, [name])
+    table = tabulate ((0, 0), (n, c)) mknapsack
+
+    mknapsack :: (Int, weight) -> (value, [name])
+    mknapsack (0, _) = (0, [])
+    mknapsack (_, c') | c' < 0 = (0, [])
+    mknapsack (i, c') = maximumBy (compare `on` fst) ((0, []) : candidates)
+      where
+        (n', w, v) = wvs !! (i - 1)
+        candidates = (table ! (i - 1, c')) : [ (v + v', n' : ns) | w <= c', let (v', ns) = table ! (i - 1, c' - w) ]
 
 optimise :: GameState -> Source -> (Growth, [PlanetId])
 optimise st s@(Source p) = bknapsack'' (targetPlanets st s) (shipsOnPlanet st p)
