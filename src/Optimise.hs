@@ -29,8 +29,10 @@ knapsack'' wvs c = table ! c
           where
             candidates = [ (v + v', n : ns) | (n, w, v) <- wvs, w <= c, let (v', ns) = table ! (c - w)]
 
-bknapsack :: forall name weight value. (Ord weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> weight -> (value, [name])
-bknapsack = undefined -- TODO: Problem 3
+bknapsack :: forall name weight value. (Eq name, Ord weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> weight -> (value, [name])
+bknapsack wvs c = maximumBy (compare `on` fst) ((0, []) : candidates)
+  where
+    candidates = [ (v + v', n : ns) | (n, w, v) <- wvs, w <= c, let wvs' = filter (\(n', _, _) -> n' /= n) wvs, let (v', ns) = bknapsack wvs' (c - w) ]
 
 bknapsack' :: forall name weight value. (Ord weight, Num weight, Ord value, Num value) => [(name, weight, value)] -> Int -> weight -> (value, [name])
 bknapsack' = undefined -- TODO: Problem 4
