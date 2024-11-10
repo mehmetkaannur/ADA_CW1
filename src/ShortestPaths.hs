@@ -17,9 +17,9 @@ dijkstra g us ps
   | isEmpty ps  = []
   | t `elem` us =
       let us' :: [v]
-          us' = undefined -- TODO: Problem 6
+          us' = us \\ [t]
           ps'' :: pqueue (Path e)
-          ps'' = undefined -- TODO: Problem 6
+          ps'' = foldr (insert . extend p) ps' (edgesFrom g t)
       in p : dijkstra g us' ps''
   | otherwise  = dijkstra g us ps'
   where
