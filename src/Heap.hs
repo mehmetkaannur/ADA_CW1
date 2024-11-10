@@ -25,23 +25,30 @@ mergeHeap :: Heap a -> Heap a -> Heap a
 mergeHeap (Heap cmp l) (Heap _ r) = Heap cmp (mergeTree cmp l r)
 
 mergeTree :: (a -> a -> Ordering) -> Tree a -> Tree a -> Tree a
-mergeTree cmp l r = undefined -- TODO: Problem 7
+mergeTree cmp Nil r = r
+mergeTree cmp l Nil = l
+mergeTree cmp l@(Node _ l1 x1 r1) r@(Node _ l2 x2 r2)
+  | cmp x1 x2 == LT || cmp x1 x2 == EQ = node l1 x1 merged
+  | otherwise = mergeTree cmp r l
+ where
+    merged = mergeTree cmp r1 r
 
 instance PQueue Heap where
   priority :: Heap a -> (a -> a -> Ordering)
-  priority = undefined -- TODO: Problem 8
+  priority (Heap cmp _) = cmp
 
   empty :: (a -> a -> Ordering) -> Heap a
-  empty p = undefined -- TODO: Problem 8
+  empty p = Heap p Nil
 
   isEmpty :: Heap a -> Bool
-  isEmpty = undefined -- TODO: Problem 8
+  isEmpty (Heap _ Nil) = True
+  isEmpty _            = False
 
   insert :: a -> Heap a -> Heap a
-  insert = undefined -- TODO: Problem 8
+  insert x (Heap cmp h) = Heap cmp (mergeTree cmp (Node 1 Nil x Nil) h)
 
   extract :: Heap a -> a
-  extract = undefined -- TODO: Problem 8
+  extract (Heap _ (Node _ _ x _))   = x
 
   discard :: Heap a -> Heap a
-  discard = undefined -- TODO: Problem 8
+  discard (Heap cmp (Node _ l _ r)) = Heap cmp (mergeTree cmp l r)
