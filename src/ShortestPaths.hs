@@ -43,4 +43,25 @@ shortestPath' :: forall g e v . Graph g e v => v -> v -> g -> Maybe (Path e)
 shortestPath' src dst st = find ((== dst) . target) (shortestPaths' st src)
 
 conflictZones :: GameState -> PlanetId -> PlanetId -> ([PlanetId], [PlanetId], [PlanetId])
-conflictZones st p q = undefined -- TODO: Problem 10
+conflictZones st p q = (ps, pqs, qs)
+  where
+    distanceMap :: GameState -> PlanetId -> Map PlanetId Weight
+    distanceMap st start = M.fromList [(target path, weight path) | path <- shortestPaths st start]
+
+    classify :: PlanetId -> ([PlanetId], [PlanetId], [PlanetId]) -> ([PlanetId], [PlanetId], [PlanetId])
+    classify planet (psAcc, pqsAcc, qsAcc) =
+      case (M.lookup planet distancesFromP, M.lookup planet distancesFromQ) of
+        (Just _, Nothing) -> (planet : psAcc, pqsAcc, qsAcc)
+        (Nothing, Just _) -> (psAcc, pqsAcc, planet : qsAcc)
+        (Just dP, Just dQ) ->
+          if dP < dQ then (planet : psAcc, pqsAcc, qsAcc)
+          else if dQ < dP then (psAcc, pqsAcc, planet : qsAcc)
+          else (psAcc, planet : pqsAcc, qsAcc)
+        _ -> (psAcc, pqsAcc, qsAcc)
+
+    distancesFromP = distanceMap st p
+    distancesFromQ = distanceMap st q
+    planets = vertices st
+
+    (ps, pqs, qs) = foldr classify ([], [], []) planets
+    
