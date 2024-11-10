@@ -64,4 +64,3 @@ conflictZones st p q = (ps, pqs, qs)
     planets = vertices st
 
     (ps, pqs, qs) = foldr classify ([], [], []) planets
-    
