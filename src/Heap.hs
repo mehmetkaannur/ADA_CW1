@@ -28,8 +28,8 @@ mergeTree :: (a -> a -> Ordering) -> Tree a -> Tree a -> Tree a
 mergeTree cmp Nil r = r
 mergeTree cmp l Nil = l
 mergeTree cmp l@(Node _ l1 x1 r1) r@(Node _ l2 x2 r2)
-  | lte cmp x1 x2 = node l1 x1 merged
-  | otherwise = mergeTree cmp r l
+  | lte cmp x1 x2   = node l1 x1 merged
+  | otherwise       = mergeTree cmp r l
  where
     merged = mergeTree cmp r1 r
 

@@ -17,11 +17,11 @@ dijkstra g us ps
   | isEmpty ps  = []
   | t `elem` us =
       let us' :: [v]
-          us' = us \\ [t]
+          us'  = us \\ [t]
           ps'' :: pqueue (Path e)
           ps'' = foldr (insert . extend p) ps' (edgesFrom g t)
       in p : dijkstra g us' ps''
-  | otherwise  = dijkstra g us ps'
+  | otherwise   = dijkstra g us ps'
   where
     (p, ps') = detach ps
     t = target p
@@ -51,13 +51,13 @@ conflictZones st p q = (ps, pqs, qs)
     classify :: PlanetId -> ([PlanetId], [PlanetId], [PlanetId]) -> ([PlanetId], [PlanetId], [PlanetId])
     classify planet (psAcc, pqsAcc, qsAcc) =
       case (M.lookup planet distancesFromP, M.lookup planet distancesFromQ) of
-        (Just _, Nothing) -> (planet : psAcc, pqsAcc, qsAcc)
-        (Nothing, Just _) -> (psAcc, pqsAcc, planet : qsAcc)
+        (Just _, Nothing)  -> (planet : psAcc, pqsAcc, qsAcc)
+        (Nothing, Just _)  -> (psAcc, pqsAcc, planet : qsAcc)
         (Just dP, Just dQ) ->
           if dP < dQ then (planet : psAcc, pqsAcc, qsAcc)
           else if dQ < dP then (psAcc, pqsAcc, planet : qsAcc)
           else (psAcc, planet : pqsAcc, qsAcc)
-        _ -> (psAcc, pqsAcc, qsAcc)
+        _                  -> (psAcc, pqsAcc, qsAcc)
 
     distancesFromP = distanceMap st p
     distancesFromQ = distanceMap st q
